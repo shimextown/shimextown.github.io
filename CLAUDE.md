@@ -13,12 +13,30 @@ Phải mở qua server cục bộ, mở file trực tiếp thì logo không tả
 `ruby -run -e httpd . -p 8123 --bind-address=127.0.0.1` rồi mở http://localhost:8123/index.html
 (Server do app tự khởi chạy không đọc được thư mục Desktop vì quyền riêng tư của macOS.)
 
+## Hạ tầng / Triển khai
+- Repo: https://github.com/shimextown/shimextown.github.io (public, nhánh `main`), thuộc organization shimextown.
+- Trang đang chạy (GitHub Pages): https://shimextown.github.io/
+- Chủ dự án tự commit và push bằng GitHub Desktop (Commit to main → Push origin). Claude không tự commit/push.
+- Máy này không có công cụ git dòng lệnh (chưa cài Xcode Command Line Tools), nên `git remote -v` không chạy được; đọc `.git/config` để xem remote.
+- Ghi chú 2026-12-13: `.git/config` trong thư mục này vẫn trỏ `origin` về `https://github.com/rosie191/shimex-marketing.git`, chưa phải repo shimextown ở trên.
+
 ## Quy ước
 - Cuối mỗi buổi làm việc, cập nhật mục "Tiến độ" bên dưới: đã xong bước nào, còn việc gì.
 - Khi dùng mô hình nào trong thị trấn, ghi thêm vào bảng "Mô hình đã dùng" trong `NGUON.md`: tên file, thuộc bộ nào.
 - Sửa xong không tự mở trang trong trình duyệt để chụp ảnh kiểm tra; gửi link để chủ dự án tự xem.
 
 ## Tiến độ
+### 2026-12-13
+Đã xong:
+- Chuẩn bị đưa lên GitHub Pages: đã kiểm tra đường dẫn (tương đối, đúng chữ hoa thường), tạo `.gitignore` và `README.md`.
+- Bước 9 – chỉnh giao diện, camera, tối ưu:
+  - Bảng công việc thu nhỏ khoảng 70%, có nút "Ẩn bảng/Hiện bảng" ở góc bảng (mặc định hiện).
+  - Bong bóng thoại đặt thấp hơn, căn giữa trên đầu bé, chạm mép màn hình thì tự dịch vào trong (hàm `keepBubbleOnScreen`).
+  - Nhãn "đang bận việc" to gấp 1,5 lần.
+  - Camera tự bay quanh thị trấn sau 8 giây không chạm chuột; kéo, cuộn hoặc bấm là dừng ngay. Nút "Tự bay: Bật/Tắt" cạnh dòng hướng dẫn. Thời gian chờ và số giây mỗi vòng sửa ở mục `tuBay` trong `cau-hinh.js`.
+  - Tối ưu: giới hạn khoảng 30 khung hình/giây, dừng vẽ khi tab ẩn, bóng đổ 1024 (trước 2048), pixel ratio tối đa 1,5.
+  - Chưa kiểm tra bằng mắt trong trình duyệt; chủ dự án tự xem ở localhost:8123.
+
 ### 2026-12-12 (buổi tối)
 Đã xong:
 - Tạo CLAUDE.md.

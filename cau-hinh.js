@@ -128,6 +128,15 @@ export default {
   },
 
   // -------------------------------------------------------------------
+  //  CAMERA TỰ BAY: khi không ai chạm chuột, camera tự bay chậm quanh thị trấn.
+  //  Kéo, cuộn hoặc bấm chuột là dừng ngay. Nút "Tự bay" ở dưới màn hình để bật/tắt.
+  // -------------------------------------------------------------------
+  tuBay: {
+    choSau: 8,         // không chạm chuột bao nhiêu giây thì bắt đầu bay
+    giayMotVong: 120,  // bay hết một vòng quanh thị trấn mất bao nhiêu giây (số nhỏ = bay nhanh, tối thiểu 5)
+  },
+
+  // -------------------------------------------------------------------
   //  CHỮ HIỆN TRÊN ĐẦU VÀ TRÊN BẢNG GÓC TRÁI
   //  {viec} được thay bằng tên việc, {nguoiNhan} bằng tên bé nhận gói việc
   // -------------------------------------------------------------------

@@ -8,15 +8,22 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #f6e6ee; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
   canvas { display: block; }
   #bang {
-    position: fixed; top: 14px; left: 14px; min-width: 250px; padding: 10px 14px 8px;
-    border-radius: 16px; background: rgba(255,255,255,.82); box-shadow: 0 4px 18px rgba(200,150,180,.25);
-    color: #5d4a5a; font-size: 13px; pointer-events: none; backdrop-filter: blur(4px);
+    position: fixed; top: 10px; left: 10px; min-width: 175px; padding: 7px 10px 5px;
+    border-radius: 11px; background: rgba(255,255,255,.82); box-shadow: 0 3px 13px rgba(200,150,180,.25);
+    color: #5d4a5a; font-size: 9.5px; pointer-events: none; backdrop-filter: blur(4px);
   }
   #bang:empty { display: none; }
-  #bang h3 { margin: 0 0 6px; font-size: 14px; color: #c9467a; }
-  #bang .row { display: flex; align-items: center; gap: 7px; padding: 2px 0; white-space: nowrap; }
-  #bang .row i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #ccc; }
-  #bang .row b { width: 42px; flex: none; }
+  #bang h3 { margin: 0 0 4px; font-size: 10.5px; color: #c9467a; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #bang h3 button {
+    pointer-events: auto; cursor: pointer; border: 1px solid #f0b3cb; background: #fff; color: #c9467a;
+    font: inherit; font-size: 8.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  }
+  #bang h3 button:hover { background: #fff0f6; }
+  #bang.an .row { display: none; }
+  #bang.an h3 { margin-bottom: 0; }
+  #bang .row { display: flex; align-items: center; gap: 5px; padding: 1px 0; white-space: nowrap; }
+  #bang .row i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: #ccc; }
+  #bang .row b { width: 30px; flex: none; }
   #loading {
     position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
     padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.8);
@@ -26,7 +33,13 @@
     position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
     padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.75);
     color: #8a6a7a; font-size: 13px; pointer-events: none; box-shadow: 0 2px 10px rgba(200,150,180,.25);
+    display: flex; align-items: center; gap: 12px; white-space: nowrap;
   }
+  #hint button {
+    pointer-events: auto; cursor: pointer; border: 1px solid #f0b3cb; background: #fff; color: #c9467a;
+    font: inherit; font-size: 12px; font-weight: 600; padding: 3px 11px; border-radius: 999px;
+  }
+  #hint button:hover { background: #fff0f6; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -36,7 +49,7 @@
 </script>
 </head>
 <body>
-<div id="hint">Kéo chuột để xoay · Cuộn để thu phóng · Chuột phải để dời khung nhìn</div>
+<div id="hint"><span>Kéo chuột để xoay · Cuộn để thu phóng · Chuột phải để dời khung nhìn</span><button id="nutTuBay" type="button">Tự bay: Bật</button></div>
 <div id="loading">Đang tải mô hình…</div>
 <script type="module">
 import * as THREE from 'three';
@@ -45,7 +58,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // ---------- Cảnh, camera, renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -73,7 +86,7 @@ scene.add(new THREE.HemisphereLight(0xfff2f6, 0xf0e2ff, 1.5));
 const sun = new THREE.DirectionalLight(0xfff1e4, 1.7);
 sun.position.set(30, 55, 30);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
 sun.shadow.bias = -0.0005;
 scene.add(sun);
@@ -883,13 +896,18 @@ function statusText(c) {
 }
 function buildBoard() {
   const order = [...chain.map(s => s.be), approver?.name, ...Object.keys(C)].filter((n, i, a) => n && a.indexOf(n) === i && C[n]);
-  board.innerHTML = `<h3>${CH.tieuDeBang || ''}</h3>` + order.map(n =>
+  board.innerHTML = `<h3><span>${CH.tieuDeBang || ''}</span><button type="button">${board.classList.contains('an') ? 'Hiện bảng' : 'Ẩn bảng'}</button></h3>` + order.map(n =>
     `<div class="row"><i></i><b>${cap(n)}</b><span></span></div>`).join('');
   boardRows = order.map((n, k) => ({ c: C[n], el: board.querySelectorAll('.row')[k] }));
 }
+board.addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  btn.textContent = board.classList.toggle('an') ? 'Hiện bảng' : 'Ẩn bảng';
+  boardNext = 0;
+});
 let boardNext = 0;
 function updateBoard() {
-  if (simT < boardNext) return; boardNext = simT + 0.25;
+  if (simT < boardNext || board.classList.contains('an')) return; boardNext = simT + 0.25;
   boardRows.forEach(({ c, el }) => {
     el.querySelector('span').textContent = statusText(c) || '';
     el.querySelector('i').style.background = DOT[c.state] || '#ccc';
@@ -905,7 +923,7 @@ function startLife() {
     c.office = offices.find(o => o.group === c.homeParent) || null;
     c.state = 'cho'; c.hoatDong = Math.random() < 0.5 ? 'traSua' : 'vayTay';
     c.nextSwitch = simT + rand(CH.lucCho?.doiHoatDongSau ?? [6, 12]);
-    c.busy = pillSprite(CH.nhanDangBan || 'đang bận việc', { bg: '#ff9f5a', fg: '#ffffff', border: '#ffffff', font: 60, h: 0.48 });
+    c.busy = pillSprite(CH.nhanDangBan || 'đang bận việc', { bg: '#ff9f5a', fg: '#ffffff', border: '#ffffff', font: 60, h: 0.72 });
     c.busy.visible = false; c.group.add(c.busy);
     c.icons = { traSua: emojiSprite('🧋'), vayTay: emojiSprite('👋'), dienThoai: emojiSprite('📱') };
     Object.values(c.icons).forEach(s => c.group.add(s));
@@ -927,6 +945,22 @@ function startLife() {
 }
 
 const _right = new THREE.Vector3(), _toCam = new THREE.Vector3(), _w = new THREE.Vector3();
+// Nếu bong bóng chạm mép màn hình thì dịch vào trong (theo chiều ngang màn hình)
+const _bw = new THREE.Vector3();
+function keepBubbleOnScreen(c) {
+  const b = c.bubble, g = c.group;
+  _bw.copy(b.position); g.localToWorld(_bw);
+  _bw.applyMatrix4(camera.matrixWorldInverse);
+  const depth = -_bw.z; if (depth <= 0.1) return;
+  const halfW = depth * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;   // nửa bề rộng nhìn thấy ở độ sâu này
+  const half = b.scale.x / 2 / halfW, x = _bw.x / halfW, lim = 0.96;
+  if (half >= lim) return;
+  let shift = 0;
+  if (x + half > lim) shift = lim - half - x;
+  else if (x - half < -lim) shift = -lim + half - x;
+  if (!shift) return;
+  b.position.addScaledVector(_right, shift * halfW);   // _right là hướng sang phải của camera; nhóm bé không bị xoay
+}
 function updateLife(dt, t) {
   if (!lifeReady) {   // trước khi bắt đầu: chỉ nhún nhảy
     characters.forEach(c => { const b = Math.abs(Math.sin(t * 2.4 + c.phase)) * 0.06; c.body.position.y = b; c.tag.position.y = c.h + TAG_LIFT + b; });
@@ -961,8 +995,12 @@ function updateLife(dt, t) {
     const top = c.body.scale.y + bob;
     c.tag.position.y = top + TAG_LIFT;
     const busy = c.state === 'lam' || c.state === 'duyet';
-    c.busy.visible = busy; c.busy.position.y = top + TAG_LIFT + 0.6;
-    if (c.bubble) c.bubble.position.y = top + TAG_LIFT + (busy ? 0.95 : 0.4);
+    c.busy.visible = busy; c.busy.position.y = top + TAG_LIFT + 0.72;
+    if (c.bubble) {
+      // Bong bóng nằm ngay trên nhãn (hoặc trên nhãn "đang bận việc"), căn giữa đầu bé
+      c.bubble.position.set(0, top + TAG_LIFT + (busy ? 1.15 : 0.3), 0);
+      keepBubbleOnScreen(c);
+    }
     // Biểu tượng trà sữa / vẫy tay / điện thoại, đặt bên phải bé theo hướng nhìn của camera
     c.group.getWorldPosition(_w); _toCam.copy(camera.position).sub(_w).normalize();
     for (const [key, s] of Object.entries(c.icons)) {
@@ -1021,8 +1059,42 @@ scene.traverse(o => {
 });
 
 // ---------- Vòng lặp ----------
+// ----- Camera tự bay quanh thị trấn (thông số nằm trong cau-hinh.js, mục tuBay) -----
+const HOME_TARGET = new THREE.Vector3(0, 9, 0);
+const FLY_OFFSET = new THREE.Vector3(0, 21, 64);        // vị trí camera mặc định so với tâm: thấy đủ 5 tòa
+const FLY_R = FLY_OFFSET.length(), FLY_PHI = Math.acos(FLY_OFFSET.y / FLY_R);
+let autoFlyOn = true, flying = false, lastTouch = performance.now();
+const flyBtn = document.getElementById('nutTuBay');
+const flyLabel = () => { flyBtn.textContent = 'Tự bay: ' + (autoFlyOn ? 'Bật' : 'Tắt'); };
+function touched() { flying = false; lastTouch = performance.now(); }
+controls.addEventListener('start', touched);   // kéo, cuộn, bấm chuột đều dừng bay ngay
+controls.addEventListener('end', touched);
+flyBtn.addEventListener('click', () => { autoFlyOn = !autoFlyOn; flying = false; lastTouch = performance.now(); flyLabel(); });
+const _off = new THREE.Vector3(), _sph = new THREE.Spherical();
+function updateFly(dt) {
+  if (!autoFlyOn || !lifeReady) return;
+  const F = CH?.tuBay || {};
+  if (!flying) {
+    if (performance.now() - lastTouch < (F.choSau ?? 8) * 1000) return;
+    flying = true;
+  }
+  const secPerLap = Math.max(5, F.giayMotVong ?? 120);
+  _off.copy(camera.position).sub(controls.target);
+  _sph.setFromVector3(_off);
+  const ease = 1 - Math.exp(-dt * 1.2);                 // chuyển mượt về độ cao/khoảng cách chuẩn
+  _sph.radius += (FLY_R - _sph.radius) * ease;
+  _sph.phi += (FLY_PHI - _sph.phi) * ease;
+  _sph.theta += (Math.PI * 2 / secPerLap) * dt;
+  _off.setFromSpherical(_sph);
+  controls.target.lerp(HOME_TARGET, ease);
+  camera.position.copy(controls.target).add(_off);
+}
+
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => {
+let lastFrame = 0;
+function frame(ts) {
+  if (ts - lastFrame < 29) return;   // giới hạn khoảng 30 khung hình/giây
+  lastFrame = ts;
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
   rainbowMat.uniforms.time.value = t;
   const flag = scene.userData.flag, p = flag.geometry.attributes.position, base = flag.userData.base;
@@ -1032,9 +1104,16 @@ renderer.setAnimationLoop(() => {
   }
   p.needsUpdate = true;
   balloons.forEach(b => { b.position.y = b.userData.y + Math.sin(t * 0.6 + b.userData.p) * 0.8; });
+  updateFly(dt);
   updateLife(dt, t);
   controls.update();
   renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(frame);
+// Tab bị ẩn hoặc thu nhỏ cửa sổ thì dừng hẳn vòng vẽ, quay lại thì chạy tiếp
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) renderer.setAnimationLoop(null);
+  else { clock.getDelta(); lastFrame = 0; renderer.setAnimationLoop(frame); }
 });
 
 addEventListener('resize', () => {
