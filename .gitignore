@@ -1,0 +1,10 @@
+# Bản gốc nhân vật có nền, không đưa lên
+linh_vat_goc/
+
+# Cấu hình công cụ cục bộ
+launch.json
+.claude/
+
+# macOS
+.DS_Store
+**/.DS_Store
